@@ -15,6 +15,10 @@ public class ReceiverRequest {
     private int quantity;
     private String status;
     private LocalDateTime createdAt;
+    
+    // Donor details (populated when request is fulfilled)
+    private String donorName;
+    private String donorPhone;
 
     // getters & setters
     public Long getId() { return id; }
@@ -33,4 +37,10 @@ public class ReceiverRequest {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    
+    public String getDonorName() { return donorName; }
+    public void setDonorName(String donorName) { this.donorName = donorName; }
+    
+    public String getDonorPhone() { return donorPhone; }
+    public void setDonorPhone(String donorPhone) { this.donorPhone = donorPhone; }
 }

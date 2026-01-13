@@ -35,4 +35,24 @@ public class ReceiverRequestController {
     public List<ReceiverRequest> getAllRequests() {
         return service.getAllRequests();
     }
+
+    // Update request status (for marking as fulfilled)
+    @PutMapping("/{requestId}/status")
+    public ReceiverRequest updateStatus(
+            @PathVariable Long requestId,
+            @RequestParam String status
+    ) {
+        return service.updateRequestStatus(requestId, status);
+    }
+    
+    // Update request with donor details (for fulfillment)
+    @PutMapping("/{requestId}/fulfill")
+    public ReceiverRequest fulfillRequest(
+            @PathVariable Long requestId,
+            @RequestParam String donorName,
+            @RequestParam String donorPhone,
+            @RequestParam String status
+    ) {
+        return service.updateRequestWithDonorDetails(requestId, donorName, donorPhone, status);
+    }
 }

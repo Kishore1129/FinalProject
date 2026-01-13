@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useUser } from "../../context/UserContext";
 import { donorAPI } from "../../services/api";
 import StatusBadge from "../common/StatusBadge";
 import EmptyState from "../common/EmptyState";
@@ -6,6 +7,7 @@ import MapView from "../common/MapView";
 import "../../styles/glass.css";
 
 export default function MyDonations() {
+  const { user } = useUser();
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -13,7 +15,7 @@ export default function MyDonations() {
   const loadDonations = async () => {
     try {
       setLoading(true);
-      const data = await donorAPI.getMyDonations();
+      const data = await donorAPI.getMyDonations(user?.id);
       setDonations(data || []);
       setError(null);
     } catch (err) {
@@ -53,7 +55,7 @@ export default function MyDonations() {
   if (donations.length === 0) {
     return (
       <div className="glass p-4">
-        <h4 className="mb-3">My Donations</h4>
+        <h4 className="mb-3" style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>My Donations</h4>
         <EmptyState icon="📦" message="No donations yet. Start by donating food!" />
       </div>
     );
@@ -62,7 +64,7 @@ export default function MyDonations() {
   return (
     <div className="glass p-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>My Donations</h4>
+        <h4 style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>My Donations</h4>
         <button className="glass-button" onClick={loadDonations}>
           Refresh
         </button>
@@ -74,9 +76,8 @@ export default function MyDonations() {
             <div>
               <h5 style={{ 
                 margin: 0, 
-                color: "#ffffff", 
+                color: "#2c3e50", 
                 fontWeight: "700",
-                textShadow: "0 2px 4px rgba(0,0,0,0.7)"
               }}>
                 {donation.foodType}
               </h5>
@@ -88,9 +89,8 @@ export default function MyDonations() {
           <div style={{ 
             marginBottom: "10px", 
             fontSize: "15px", 
-            color: "rgba(255,255,255,0.95)",
+            color: "#2c3e50",
             fontWeight: "600",
-            textShadow: "0 1px 2px rgba(0,0,0,0.7)"
           }}>
             <div style={{ marginBottom: "5px" }}>
               <strong>Delivery Mode:</strong> {donation.deliveryMode || "N/A"}
@@ -116,10 +116,9 @@ export default function MyDonations() {
               <div className="mt-3">
                 <div style={{ 
                   fontSize: "16px", 
-                  color: "rgba(255,255,255,0.95)", 
+                  color: "#2c3e50", 
                   marginBottom: "12px", 
                   fontWeight: "700",
-                  textShadow: "0 2px 4px rgba(0,0,0,0.5)",
                   padding: "8px",
                   background: "rgba(255,255,255,0.1)",
                   borderRadius: "8px"

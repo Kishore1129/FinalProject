@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { useUser } from "../../context/UserContext";
 import { receiverAPI } from "../../services/api";
 import EmptyState from "../common/EmptyState";
 import MapView from "../common/MapView";
 import "../../styles/glass.css";
 
 export default function AvailableDonations({ onAccept }) {
+  const { user } = useUser();
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -14,7 +16,7 @@ export default function AvailableDonations({ onAccept }) {
     try {
       setLoading(true);
       setError(null); // Clear previous errors
-      const data = await receiverAPI.getAvailableDonations();
+      const data = await receiverAPI.getAvailableDonations(user?.id);
       setDonations(data || []);
       setError(null);
     } catch (err) {
@@ -47,7 +49,7 @@ export default function AvailableDonations({ onAccept }) {
       
       // Receiver location should already be stored from login
       // Backend will use stored location for validation
-      await receiverAPI.acceptDonation(donationId);
+      await receiverAPI.acceptDonation(donationId, user?.id);
       // Small delay to ensure backend has saved the location
       await new Promise(resolve => setTimeout(resolve, 500));
       
@@ -95,7 +97,7 @@ export default function AvailableDonations({ onAccept }) {
   if (donations.length === 0) {
     return (
       <div className="glass p-4">
-        <h4 className="mb-3">Available Donations</h4>
+        <h4 className="mb-3" style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>Available Donations</h4>
         <EmptyState icon="🔍" message="No available donations at the moment" />
       </div>
     );
@@ -104,7 +106,7 @@ export default function AvailableDonations({ onAccept }) {
   return (
     <div className="glass p-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>Available Donations</h4>
+        <h4 style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>Available Donations</h4>
         <button className="glass-button" onClick={loadDonations}>
           Refresh
         </button>
@@ -116,9 +118,8 @@ export default function AvailableDonations({ onAccept }) {
             <div>
               <h5 style={{ 
                 margin: 0, 
-                color: "rgba(255,255,255,0.95)", 
-                fontWeight: "700",
-                textShadow: "0 2px 4px rgba(0,0,0,0.5)"
+                color: "#2c3e50", 
+                fontWeight: "700"
               }}>
                 {donation.foodType}
               </h5>
@@ -128,10 +129,9 @@ export default function AvailableDonations({ onAccept }) {
           
           <div style={{ 
             fontSize: "15px", 
-            color: "rgba(255,255,255,0.85)", 
+            color: "#34495e", 
             marginBottom: "10px",
-            fontWeight: "500",
-            textShadow: "0 1px 2px rgba(0,0,0,0.4)"
+            fontWeight: "500"
           }}>
             <div style={{ marginBottom: "5px" }}>
               <strong>Delivery Mode:</strong> {donation.deliveryMode || "N/A"}
@@ -196,10 +196,9 @@ export default function AvailableDonations({ onAccept }) {
             <div className="mb-3">
               <div style={{ 
                 fontSize: "16px", 
-                color: "rgba(255,255,255,0.95)", 
+                color: "#2c3e50", 
                 marginBottom: "12px", 
                 fontWeight: "700",
-                textShadow: "0 2px 4px rgba(0,0,0,0.5)",
                 padding: "8px",
                 background: "rgba(255,255,255,0.1)",
                 borderRadius: "8px"
@@ -214,13 +213,12 @@ export default function AvailableDonations({ onAccept }) {
               />
               <div style={{ 
                 fontSize: "14px", 
-                color: "rgba(255,255,255,0.85)", 
+                color: "#34495e", 
                 marginTop: "10px",
                 padding: "10px",
                 background: "rgba(52, 152, 219, 0.2)",
                 borderRadius: "8px",
                 fontWeight: "500",
-                textShadow: "0 1px 2px rgba(0,0,0,0.5)",
                 border: "1px solid rgba(52, 152, 219, 0.4)"
               }}>
                 ℹ️ This is the donor's location. Your location will be shared only after acceptance.

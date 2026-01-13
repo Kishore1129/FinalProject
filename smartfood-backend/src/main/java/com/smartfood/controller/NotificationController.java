@@ -13,9 +13,7 @@ public class NotificationController {
 
     private final NotificationService notificationService;
 
-    // TEMP user IDs until authentication is added
-    private static final Long DONOR_ID = 1L;
-    private static final Long RECEIVER_ID = 1L;
+
 
     public NotificationController(NotificationService notificationService) {
         this.notificationService = notificationService;
@@ -24,13 +22,13 @@ public class NotificationController {
     // ===================== GET NOTIFICATIONS =====================
 
     @GetMapping("/donor")
-    public List<Notification> getDonorNotifications() {
-        return notificationService.getNotifications("DONOR", DONOR_ID);
+    public List<Notification> getDonorNotifications(@RequestParam Long userId) {
+        return notificationService.getNotifications("DONOR", userId);
     }
 
     @GetMapping("/receiver")
-    public List<Notification> getReceiverNotifications() {
-        return notificationService.getNotifications("RECEIVER", RECEIVER_ID);
+    public List<Notification> getReceiverNotifications(@RequestParam Long userId) {
+        return notificationService.getNotifications("RECEIVER", userId);
     }
 
     // ===================== MARK AS READ =====================

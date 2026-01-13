@@ -1,15 +1,17 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useUser } from "../../context/UserContext";
 import { notificationAPI } from "../../services/api";
 import EmptyState from "./EmptyState";
 import "../../styles/glass.css";
 
 export default function NotificationList({ role }) {
+  const { user } = useUser();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const loadNotifications = useCallback(async () => {
     try {
-      const data = await notificationAPI.getNotifications(role);
+      const data = await notificationAPI.getNotifications(role, user?.id);
       setNotifications(data || []);
     } catch (err) {
       console.error("Error loading notifications:", err);
@@ -17,7 +19,7 @@ export default function NotificationList({ role }) {
     } finally {
       setLoading(false);
     }
-  }, [role]);
+  }, [role, user?.id]);
 
   useEffect(() => {
     loadNotifications();
@@ -81,17 +83,15 @@ export default function NotificationList({ role }) {
             <div className="d-flex justify-content-between align-items-center">
               <div style={{ flex: 1 }}>
                 <div style={{ 
-                  color: "rgba(255,255,255,0.95)", 
+                  color: "#2c3e50", 
                   marginBottom: "8px",
                   fontWeight: "600",
-                  textShadow: "0 1px 2px rgba(0,0,0,0.4)",
                   fontSize: "15px"
                 }}>
                   {n.message}
                 </div>
                 <small style={{ 
-                  color: "rgba(255,255,255,0.75)",
-                  textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                  color: "#34495e",
                   fontWeight: "500"
                 }}>
                   {new Date(n.createdAt).toLocaleString()}

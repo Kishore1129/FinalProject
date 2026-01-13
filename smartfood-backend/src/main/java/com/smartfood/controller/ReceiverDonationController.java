@@ -21,8 +21,7 @@ public class ReceiverDonationController {
     private final UserRepository userRepository;
     private final DistanceService distanceService;
 
-    // TEMP receiver id until authentication is added
-    private static final Long RECEIVER_ID = 1L;
+
 
     public ReceiverDonationController(
             DonationService donationService, 
@@ -40,9 +39,9 @@ public class ReceiverDonationController {
      * Only donations that pass food safety constraints are returned.
      */
     @GetMapping("/available")
-    public List<Map<String, Object>> getAvailableDonations() {
+    public List<Map<String, Object>> getAvailableDonations(@RequestParam Long receiverId) {
         List<DonationService.DonationWithMetadata> safeDonations = 
-                donationService.getAvailableDonationsForReceiver(RECEIVER_ID);
+                donationService.getAvailableDonationsForReceiver(receiverId);
         
         return safeDonations.stream().map(donationWithMetadata -> {
             Donation donation = donationWithMetadata.getDonation();
@@ -72,14 +71,14 @@ public class ReceiverDonationController {
     // ===================== ACTIVE DONATION =====================
 
     @GetMapping("/active")
-    public Map<String, Object> getActiveDonation() {
-        Donation donation = donationService.getActiveDonation(RECEIVER_ID);
+    public Map<String, Object> getActiveDonation(@RequestParam Long receiverId) {
+        Donation donation = donationService.getActiveDonation(receiverId);
         if (donation == null) {
             return null;
         }
         
         // Get receiver location from User entity
-        User receiver = userRepository.findById(RECEIVER_ID).orElse(null);
+        User receiver = userRepository.findById(receiverId).orElse(null);
         
         Map<String, Object> response = new HashMap<>();
         response.put("id", donation.getId());
@@ -91,9 +90,14 @@ public class ReceiverDonationController {
         response.put("createdAt", donation.getCreatedAt());
         response.put("collectedAt", donation.getCollectedAt());
         response.put("deliveryMode", donation.getDeliveryMode());
+        response.put("pickupTimeWindow", donation.getPickupTimeWindow());
         response.put("latitude", donation.getLatitude());
         response.put("longitude", donation.getLongitude());
         response.put("preparedTime", donation.getPreparedTime());
+        
+        // Add donor contact details from Donation
+        response.put("donorName", donation.getDonorName());
+        response.put("donorPhone", donation.getDonorPhone());
         
         // Add receiver location if available
         if (receiver != null && receiver.getLatitude() != null && receiver.getLongitude() != null) {
@@ -118,8 +122,8 @@ public class ReceiverDonationController {
     // ===================== HISTORY =====================
 
     @GetMapping("/history")
-    public List<Donation> getHistory() {
-        return donationService.getHistory(RECEIVER_ID);
+    public List<Donation> getHistory(@RequestParam Long receiverId) {
+        return donationService.getHistory(receiverId);
     }
 
     // ===================== ACCEPT DONATION =====================
@@ -129,14 +133,14 @@ public class ReceiverDonationController {
      * Food safety constraint is re-validated at acceptance time.
      */
     @PutMapping("/{id}/accept")
-    public Donation acceptDonation(@PathVariable Long id) {
-        return donationService.acceptDonation(id, RECEIVER_ID);
+    public Donation acceptDonation(@PathVariable Long id, @RequestParam Long receiverId) {
+        return donationService.acceptDonation(id, receiverId);
     }
 
     // ===================== COLLECT DONATION =====================
 
     @PutMapping("/{id}/collect")
-    public Donation collectDonation(@PathVariable Long id) {
-        return donationService.collectDonation(id, RECEIVER_ID);
+    public Donation collectDonation(@PathVariable Long id, @RequestParam Long receiverId) {
+        return donationService.collectDonation(id, receiverId);
     }
 }

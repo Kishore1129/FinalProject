@@ -42,7 +42,7 @@ export const UserProvider = ({ children }) => {
 
   const login = (role, userData = {}) => {
     const newUser = {
-      id: userData.id || (role === "donor" ? 1 : role === "receiver" ? 1 : null),
+      id: userData.id || null,
       role: role,
       name: userData.name || null,
       email: userData.email || null,

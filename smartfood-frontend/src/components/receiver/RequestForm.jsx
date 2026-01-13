@@ -43,7 +43,7 @@ export default function RequestForm({ onSuccess }) {
 
   return (
     <div className="glass p-4">
-      <h4 className="mb-3">Create Food Request</h4>
+      <h4 className="mb-3" style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>Create Food Request</h4>
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <input
@@ -59,9 +59,9 @@ export default function RequestForm({ onSuccess }) {
             style={{
               display: "block",
               marginBottom: "8px",
-              color: "rgba(255,255,255,0.95)",
-              fontWeight: "600",
-              fontSize: "14px",
+              color: "#2c3e50",
+              fontWeight: "700",
+              fontSize: "15px",
             }}
           >
             Quantity Needed
@@ -89,9 +89,10 @@ export default function RequestForm({ onSuccess }) {
           <div
             style={{
               marginTop: "5px",
-              fontSize: "12px",
-              color: "rgba(255,255,255,0.7)",
+              fontSize: "13px",
+              color: "#34495e",
               fontStyle: "italic",
+              fontWeight: "500",
             }}
           >
             Specify how much food you need (e.g., "For 50 people" or "5 kg food").

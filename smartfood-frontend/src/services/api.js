@@ -31,14 +31,19 @@ async function apiCall(endpoint, options = {}) {
 
 export const donorAPI = {
   // Create donation
-  createDonation: (donationData) =>
-    apiCall("/donor/donations", {
+  createDonation: (donationData, donorId) => {
+    const url = donorId ? `/donor/donations?donorId=${donorId}` : '/donor/donations';
+    return apiCall(url, {
       method: "POST",
       body: JSON.stringify(donationData),
-    }),
+    });
+  },
 
   // Get my donations
-  getMyDonations: () => apiCall("/donor/donations"),
+  getMyDonations: (donorId) => {
+    const params = new URLSearchParams({ donorId });
+    return apiCall(`/donor/donations?${params.toString()}`);
+  },
 
   // Get public receiver requests
   getReceiverRequests: () => apiCall("/receiver/requests/public"),
@@ -48,25 +53,37 @@ export const donorAPI = {
 
 export const receiverAPI = {
   // Get available donations
-  getAvailableDonations: () => apiCall("/receiver/donations/available"),
+  getAvailableDonations: (receiverId) => {
+    const params = new URLSearchParams({ receiverId });
+    return apiCall(`/receiver/donations/available?${params.toString()}`);
+  },
 
   // Get active donation
-  getActiveDonation: () => apiCall("/receiver/donations/active"),
+  getActiveDonation: (receiverId) => {
+    const params = new URLSearchParams({ receiverId });
+    return apiCall(`/receiver/donations/active?${params.toString()}`);
+  },
 
   // Get history
-  getHistory: () => apiCall("/receiver/donations/history"),
+  getHistory: (receiverId) => {
+    const params = new URLSearchParams({ receiverId });
+    return apiCall(`/receiver/donations/history?${params.toString()}`);
+  },
 
   // Accept donation (receiver location is stored from login)
-  acceptDonation: (donationId) => {
+  acceptDonation: (donationId, receiverId) => {
+    const params = new URLSearchParams({ receiverId });
     return apiCall(
-      `/receiver/donations/${donationId}/accept`,
+      `/receiver/donations/${donationId}/accept?${params.toString()}`,
       { method: "PUT" }
     );
   },
 
   // Collect donation
-  collectDonation: (donationId) =>
-    apiCall(`/receiver/donations/${donationId}/collect`, { method: "PUT" }),
+  collectDonation: (donationId, receiverId) => {
+    const params = new URLSearchParams({ receiverId });
+    return apiCall(`/receiver/donations/${donationId}/collect?${params.toString()}`, { method: "PUT" });
+  },
 
   // Create request
   createRequest: (requestData, receiverId) => {
@@ -82,6 +99,22 @@ export const receiverAPI = {
     const params = new URLSearchParams({ receiverId });
     return apiCall(`/receiver/requests?${params.toString()}`);
   },
+
+  // Update request status
+  updateRequestStatus: (requestId, status) => {
+    const params = new URLSearchParams({ status });
+    return apiCall(`/receiver/requests/${requestId}/status?${params.toString()}`, {
+      method: "PUT",
+    });
+  },
+  
+  // Fulfill request with donor details
+  fulfillRequestWithDonor: (requestId, donorName, donorPhone, status) => {
+    const params = new URLSearchParams({ donorName, donorPhone, status });
+    return apiCall(`/receiver/requests/${requestId}/fulfill?${params.toString()}`, {
+      method: "PUT",
+    });
+  },
 };
 
 // ===================== ADMIN APIs =====================
@@ -92,13 +125,37 @@ export const adminAPI = {
 
   // Get activity
   getActivity: () => apiCall("/admin/activity"),
+  
+  // Get receiver requests
+  getReceiverRequests: () => apiCall("/admin/requests"),
+};
+
+// ===================== AUTHENTICATION APIs =====================
+
+export const authAPI = {
+  // Register new user
+  register: (userData) => 
+    apiCall('/users/register', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    }),
+  
+  // Login user
+  login: (credentials) => 
+    apiCall('/users/login', {
+      method: 'POST',
+      body: JSON.stringify(credentials),
+    }),
 };
 
 // ===================== NOTIFICATION APIs =====================
 
 export const notificationAPI = {
   // Get notifications by role
-  getNotifications: (role) => apiCall(`/notifications/${role.toLowerCase()}`),
+  getNotifications: (role, userId) => {
+    const params = new URLSearchParams({ userId });
+    return apiCall(`/notifications/${role.toLowerCase()}?${params.toString()}`);
+  },
 
   // Mark as read
   markAsRead: (notificationId) =>

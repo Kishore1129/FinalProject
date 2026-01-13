@@ -19,8 +19,7 @@ public class DonorDonationController {
     private final DonationService donationService;
     private final UserRepository userRepository;
 
-    // TEMP donor id until authentication is added
-    private static final Long DONOR_ID = 1L;
+    
 
     public DonorDonationController(DonationService donationService, UserRepository userRepository) {
         this.donationService = donationService;
@@ -30,15 +29,15 @@ public class DonorDonationController {
     // ===================== CREATE DONATION =====================
 
     @PostMapping
-    public Donation createDonation(@RequestBody Donation donation) {
-        return donationService.createDonation(donation, DONOR_ID);
+    public Donation createDonation(@RequestBody Donation donation, @RequestParam Long donorId) {
+        return donationService.createDonation(donation, donorId);
     }
 
     // ===================== VIEW MY DONATIONS =====================
 
     @GetMapping
-    public List<Map<String, Object>> getMyDonations() {
-        List<Donation> donations = donationService.getDonorDonations(DONOR_ID);
+    public List<Map<String, Object>> getMyDonations(@RequestParam Long donorId) {
+        List<Donation> donations = donationService.getDonorDonations(donorId);
         
         return donations.stream().map(donation -> {
             Map<String, Object> donationMap = new HashMap<>();
@@ -51,6 +50,9 @@ public class DonorDonationController {
             donationMap.put("createdAt", donation.getCreatedAt());
             donationMap.put("collectedAt", donation.getCollectedAt());
             donationMap.put("deliveryMode", donation.getDeliveryMode());
+            donationMap.put("pickupTimeWindow", donation.getPickupTimeWindow());
+            donationMap.put("donorName", donation.getDonorName());
+            donationMap.put("donorPhone", donation.getDonorPhone());
             donationMap.put("latitude", donation.getLatitude());
             donationMap.put("longitude", donation.getLongitude());
             

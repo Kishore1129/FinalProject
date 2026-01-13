@@ -28,6 +28,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
   const adminTabs = [
     { id: "stats", label: "Statistics", icon: "📊" },
     { id: "activity", label: "Activity", icon: "📈" },
+    { id: "requests", label: "Requests", icon: "📋" },
   ];
 
   const tabs =

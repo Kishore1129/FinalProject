@@ -27,6 +27,10 @@ public class Donation {
     // Pickup time window (only for Pickup mode)
     private String pickupTimeWindow;
 
+    // Donor contact information (for receiver communication)
+    private String donorName;
+    private String donorPhone;
+
     // ===================== STATUS =====================
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -98,6 +102,22 @@ public class Donation {
 
     public void setPickupTimeWindow(String pickupTimeWindow) {
         this.pickupTimeWindow = pickupTimeWindow;
+    }
+
+    public String getDonorName() {
+        return donorName;
+    }
+
+    public void setDonorName(String donorName) {
+        this.donorName = donorName;
+    }
+
+    public String getDonorPhone() {
+        return donorPhone;
+    }
+
+    public void setDonorPhone(String donorPhone) {
+        this.donorPhone = donorPhone;
     }
 
     public DonationStatus getStatus() {

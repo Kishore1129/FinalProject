@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useUser } from "../../context/UserContext";
 import { donorAPI, getCurrentLocation } from "../../services/api";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -33,6 +34,7 @@ function LocationMarker({ position, setPosition }) {
 }
 
 export default function DonateForm({ onSuccess }) {
+  const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [locationMethod, setLocationMethod] = useState("gps"); // gps, manual, map
@@ -207,7 +209,7 @@ export default function DonateForm({ onSuccess }) {
       formData.latitude = location.latitude;
       formData.longitude = location.longitude;
 
-      await donorAPI.createDonation(formData);
+      await donorAPI.createDonation(formData, user?.id);
       e.target.reset();
       setLocationData(null);
       setMapPosition(null);
@@ -223,7 +225,7 @@ export default function DonateForm({ onSuccess }) {
 
   return (
     <div className="glass p-4">
-      <h4 className="mb-3">Donate Food</h4>
+      <h4 className="mb-3" style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>Donate Food</h4>
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <input
@@ -239,9 +241,9 @@ export default function DonateForm({ onSuccess }) {
             style={{
               display: "block",
               marginBottom: "8px",
-              color: "rgba(255,255,255,0.95)",
-              fontWeight: "600",
-              fontSize: "14px",
+              color: "#2c3e50",
+              fontWeight: "700",
+              fontSize: "15px",
             }}
           >
             Quantity
@@ -269,9 +271,10 @@ export default function DonateForm({ onSuccess }) {
           <div
             style={{
               marginTop: "5px",
-              fontSize: "12px",
-              color: "rgba(255,255,255,0.7)",
+              fontSize: "13px",
+              color: "#34495e",
               fontStyle: "italic",
+              fontWeight: "500",
             }}
           >
             Specify how much food you're donating (e.g., "Serves 20 people" or "10 kg food").
@@ -299,9 +302,9 @@ export default function DonateForm({ onSuccess }) {
               style={{
                 display: "block",
                 marginBottom: "8px",
-                color: "rgba(255,255,255,0.95)",
-                fontWeight: "600",
-                fontSize: "14px",
+                color: "#2c3e50",
+                fontWeight: "700",
+                fontSize: "15px",
               }}
             >
               Preferred Pickup Time Window
@@ -316,7 +319,7 @@ export default function DonateForm({ onSuccess }) {
                 onChange={(e) => setPickupTimeStart(e.target.value)}
                 required={deliveryMode === "Pickup"}
               />
-              <span style={{ color: "rgba(255,255,255,0.9)", fontWeight: "600" }}>to</span>
+              <span style={{ color: "#34495e", fontWeight: "600" }}>to</span>
               <input
                 type="time"
                 className="glass-input"
@@ -330,9 +333,10 @@ export default function DonateForm({ onSuccess }) {
             <div
               style={{
                 marginTop: "5px",
-                fontSize: "12px",
-                color: "rgba(255,255,255,0.7)",
+                fontSize: "13px",
+                color: "#34495e",
                 fontStyle: "italic",
+                fontWeight: "500",
               }}
             >
               Specify the time window when the receiver can pickup the food (e.g., 10:00 AM to 1:00 PM).
@@ -345,9 +349,9 @@ export default function DonateForm({ onSuccess }) {
             style={{
               display: "block",
               marginBottom: "8px",
-              color: "rgba(255,255,255,0.95)",
-              fontWeight: "600",
-              fontSize: "14px",
+              color: "#2c3e50",
+              fontWeight: "700",
+              fontSize: "15px",
             }}
           >
             Food Prepared Time
@@ -361,9 +365,10 @@ export default function DonateForm({ onSuccess }) {
           <div
             style={{
               marginTop: "5px",
-              fontSize: "12px",
-              color: "rgba(255,255,255,0.7)",
+              fontSize: "13px",
+              color: "#34495e",
               fontStyle: "italic",
+              fontWeight: "500",
             }}
           >
             Time when the food was prepared (used to ensure freshness).
@@ -376,9 +381,9 @@ export default function DonateForm({ onSuccess }) {
             style={{
               display: "block",
               marginBottom: "8px",
-              color: "rgba(255,255,255,0.95)",
-              fontWeight: "600",
-              fontSize: "14px",
+              color: "#2c3e50",
+              fontWeight: "700",
+              fontSize: "15px",
             }}
           >
             📍 Location Method

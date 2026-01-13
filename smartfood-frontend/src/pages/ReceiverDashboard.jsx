@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useUser } from "../context/UserContext";
 import { receiverAPI } from "../services/api";
 import Sidebar from "../components/common/Sidebar";
 import NotificationList from "../components/common/NotificationList";
@@ -12,6 +13,7 @@ import "../styles/glass.css";
 import "../styles/theme.css";
 
 export default function ReceiverDashboard({ onLogout }) {
+  const { user } = useUser();
   const [activeTab, setActiveTab] = useState("available");
   const [activeDonation, setActiveDonation] = useState(null);
   const [history, setHistory] = useState([]);
@@ -20,23 +22,23 @@ export default function ReceiverDashboard({ onLogout }) {
 
   const loadActive = useCallback(async () => {
     try {
-      const data = await receiverAPI.getActiveDonation();
+      const data = await receiverAPI.getActiveDonation(user?.id);
       setActiveDonation(data);
     } catch (err) {
       console.error("Error loading active donation:", err);
       setActiveDonation(null);
     }
-  }, []);
+  }, [user?.id]);
 
   const loadHistory = useCallback(async () => {
     try {
-      const data = await receiverAPI.getHistory();
+      const data = await receiverAPI.getHistory(user?.id);
       setHistory(data || []);
     } catch (err) {
       console.error("Error loading history:", err);
       setHistory([]);
     }
-  }, []);
+  }, [user?.id]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -61,7 +63,7 @@ export default function ReceiverDashboard({ onLogout }) {
   const handleCollect = async (donationId) => {
     try {
       setCollectingId(donationId);
-      await receiverAPI.collectDonation(donationId);
+      await receiverAPI.collectDonation(donationId, user?.id);
       await loadAll();
       setActiveTab("history");
       alert("Donation marked as collected!");
@@ -111,28 +113,113 @@ export default function ReceiverDashboard({ onLogout }) {
                     <div>
                       <h5 style={{ 
                         margin: 0, 
-                        color: "rgba(255,255,255,0.95)",
+                        color: "#2c3e50",
                         fontWeight: "700",
-                        textShadow: "0 2px 4px rgba(0,0,0,0.5)"
+                        fontSize: "16px",
                       }}>
                         {activeDonation.foodType}
                       </h5>
                       {/* Quantity is now embedded in foodType */}
                     </div>
-                    <StatusBadge status={activeDonation.status} />
+                    <div style={{ flex: 1, textAlign: "right" }}>
+                      <StatusBadge status={activeDonation.status} />
+                    </div>
                   </div>
+
+                  {/* Donor Contact Information */}
+                  {(activeDonation.donorName || activeDonation.donorPhone) && (
+                    <div
+                      style={{
+                        marginBottom: "15px",
+                        padding: "15px",
+                        background: "rgba(46, 204, 113, 0.15)",
+                        borderRadius: "10px",
+                        border: "1px solid rgba(46, 204, 113, 0.3)",
+                      }}
+                    >
+                      <h6
+                        style={{
+                          margin: "0 0 10px 0",
+                          color: "#27ae60",
+                          fontWeight: "700",
+                          fontSize: "16px",
+                        }}
+                      >
+                        📞 Donor Contact Information
+                      </h6>
+                      {activeDonation.donorName && (
+                        <div
+                          style={{
+                            fontSize: "15px",
+                            color: "#2c3e50",
+                            marginBottom: "5px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          <strong>Name:</strong> {activeDonation.donorName}
+                        </div>
+                      )}
+                      {activeDonation.donorPhone && (
+                        <div
+                          style={{
+                            fontSize: "15px",
+                            color: "#2c3e50",
+                            fontWeight: "600",
+                          }}
+                        >
+                          <strong>Phone:</strong> {activeDonation.donorPhone}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Delivery Mode & Pickup Time */}
+                  {(activeDonation.deliveryMode || activeDonation.pickupTimeWindow) && (
+                    <div
+                      style={{
+                        marginBottom: "15px",
+                        padding: "12px",
+                        background: "rgba(255, 255, 255, 0.15)",
+                        borderRadius: "8px",
+                        border: "1px solid rgba(200, 200, 200, 0.3)",
+                      }}
+                    >
+                      {activeDonation.deliveryMode && (
+                        <div
+                          style={{
+                            fontSize: "15px",
+                            color: "#2c3e50",
+                            marginBottom: "5px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          <strong>Delivery Mode:</strong> {activeDonation.deliveryMode}
+                        </div>
+                      )}
+                      {activeDonation.pickupTimeWindow && (
+                        <div
+                          style={{
+                            fontSize: "15px",
+                            color: "#2c3e50",
+                            fontWeight: "600",
+                          }}
+                        >
+                          <strong>Pickup Time:</strong> {activeDonation.pickupTimeWindow}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {activeDonation.latitude && activeDonation.longitude ? (
                     <>
                       <div className="mb-3">
                         <div style={{ 
                           fontSize: "16px", 
-                          color: "rgba(255,255,255,0.95)", 
+                          color: "#2c3e50", 
                           marginBottom: "12px", 
                           fontWeight: "700",
-                          textShadow: "0 2px 4px rgba(0,0,0,0.5)",
                           padding: "8px",
-                          background: "rgba(255,255,255,0.1)",
+                          background: "rgba(255, 255, 255, 0.15)",
                           borderRadius: "8px"
                         }}>
                           📍 Location Map (Donor & Receiver)
@@ -157,17 +244,15 @@ export default function ReceiverDashboard({ onLogout }) {
                           className="mb-3"
                           style={{
                             fontSize: "18px",
-                            color: "#ffffff",
+                            color: "#2c3e50",
                             padding: "15px",
-                            background: "rgba(46, 204, 113, 0.4)",
+                            background: "rgba(46, 204, 113, 0.15)",
                             borderRadius: "10px",
                             fontWeight: "700",
-                            textShadow: "0 2px 4px rgba(0,0,0,0.7)",
-                            border: "2px solid rgba(46, 204, 113, 0.6)",
-                            boxShadow: "0 4px 12px rgba(46, 204, 113, 0.4)",
+                            border: "2px solid rgba(46, 204, 113, 0.3)",
                           }}
                         >
-                          📏 Distance: <strong style={{ fontSize: "20px" }}>{distanceKm.toFixed(2)} km</strong>
+                          📏 Distance: <strong style={{ fontSize: "20px", color: "#27ae60" }}>{distanceKm.toFixed(2)} km</strong>
                         </div>
                       ) : null}
                     </>
@@ -178,8 +263,9 @@ export default function ReceiverDashboard({ onLogout }) {
                         fontSize: "14px",
                         color: "#e74c3c",
                         padding: "8px",
-                        background: "rgba(231, 76, 60, 0.2)",
+                        background: "rgba(231, 76, 60, 0.15)",
                         borderRadius: "8px",
+                        fontWeight: "600",
                       }}
                     >
                       ⚠️ Donor location not available
@@ -202,9 +288,9 @@ export default function ReceiverDashboard({ onLogout }) {
 
           {activeTab === "history" && (
             <div className="glass p-4">
-              <h4 className="mb-3">Collected Donations</h4>
+              <h4 className="mb-3" style={{ color: "#2c3e50", fontWeight: "700", fontSize: "20px" }}>Collected Donations</h4>
               {loading ? (
-                <p className="text-center">Loading...</p>
+                <p className="text-center" style={{ color: "#2c3e50", fontWeight: "600" }}>Loading...</p>
               ) : history.length === 0 ? (
                 <EmptyState
                   icon="📜"
@@ -217,9 +303,9 @@ export default function ReceiverDashboard({ onLogout }) {
                       <div>
                         <h5 style={{ 
                           margin: 0, 
-                          color: "#ffffff",
+                          color: "#2c3e50",
                           fontWeight: "700",
-                          textShadow: "0 2px 4px rgba(0,0,0,0.7)"
+                          fontSize: "16px",
                         }}>
                           {donation.foodType}
                         </h5>
@@ -228,10 +314,11 @@ export default function ReceiverDashboard({ onLogout }) {
                           <div
                             style={{
                               fontSize: "14px",
-                              color: "rgba(255,255,255,0.6)",
+                              color: "#34495e",
+                              fontWeight: "500",
                             }}
                           >
-                            Collected:{" "}
+                            Collected: 
                             {new Date(donation.collectedAt).toLocaleString()}
                           </div>
                         )}

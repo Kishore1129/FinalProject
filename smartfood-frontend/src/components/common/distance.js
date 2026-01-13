@@ -11,7 +11,7 @@ export function calculateDistance(lat1, lon1, lat2, lon2) {
   ) {
     return null;
   }
-
+//distance to calculate freshness
   const toRad = (value) => (value * Math.PI) / 180;
 
   const R = 6371; // Earth radius in KM

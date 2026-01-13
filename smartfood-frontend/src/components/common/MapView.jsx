@@ -227,7 +227,7 @@ const MapView = React.memo(function MapView({ donorLocation, receiverLocation })
                 <div style={{ fontWeight: "600", color: "#2ecc71" }}>
                   📍 Donor Location
                 </div>
-                <div style={{ fontSize: "12px", marginTop: "4px", color: "#555" }}>
+                <div style={{ fontSize: "12px", marginTop: "4px", color: "#34495e" }}>
                   {donorLocation.latitude.toFixed(6)}, {donorLocation.longitude.toFixed(6)}
                 </div>
               </Popup>
@@ -244,7 +244,7 @@ const MapView = React.memo(function MapView({ donorLocation, receiverLocation })
                 <div style={{ fontWeight: "600", color: "#3498db" }}>
                   🏠 Receiver Location
                 </div>
-                <div style={{ fontSize: "12px", marginTop: "4px", color: "#555" }}>
+                <div style={{ fontSize: "12px", marginTop: "4px", color: "#34495e" }}>
                   {receiverLocation.latitude.toFixed(6)}, {receiverLocation.longitude.toFixed(6)}
                 </div>
               </Popup>
